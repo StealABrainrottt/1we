@@ -1,0 +1,151 @@
+--// AZALEA HUB DUELS (PURPLE WAVE BACKGROUND)
+
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Frame = Instance.new("Frame", ScreenGui)
+local UIStroke = Instance.new("UIStroke", Frame)
+local UICorner = Instance.new("UICorner", Frame)
+
+local Gradient = Instance.new("UIGradient", Frame)
+
+local Title = Instance.new("TextLabel", Frame)
+local CloseBtn = Instance.new("TextButton", Frame)
+
+--// FRAME
+Frame.Size = UDim2.new(0, 220, 0, 200)
+Frame.Position = UDim2.new(0.5, -110, 0.5, -100)
+Frame.BackgroundColor3 = Color3.fromRGB(15,15,25)
+Frame.BackgroundTransparency = 0.4
+
+UICorner.CornerRadius = UDim.new(0, 10)
+
+UIStroke.Color = Color3.fromRGB(180, 0, 255)
+UIStroke.Thickness = 1.2
+
+--// PURPLE WAVE GRADIENT
+Gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(80,0,120)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(180,0,255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(80,0,120))
+}
+Gradient.Rotation = 0
+
+--// ANIMATION (wave effect)
+task.spawn(function()
+    while true do
+        local tween = TweenService:Create(
+            Gradient,
+            TweenInfo.new(4, Enum.EasingStyle.Linear),
+            {Rotation = Gradient.Rotation + 180}
+        )
+        tween:Play()
+        tween.Completed:Wait()
+    end
+end)
+
+--// TITLE
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundTransparency = 1
+Title.Text = "AZALEA HUB 🌸"
+Title.TextColor3 = Color3.fromRGB(220,120,255)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+
+--// CLOSE
+CloseBtn.Size = UDim2.new(0, 20, 0, 20)
+CloseBtn.Position = UDim2.new(1, -24, 0, 5)
+CloseBtn.Text = "✕"
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255,70,70)
+CloseBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(1,0)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+--// DRAG
+local dragging = false
+local dragStart, startPos
+
+Frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+    end
+end)
+
+Frame.InputEnded:Connect(function()
+    dragging = false
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+--// BUTTONS
+local function createToggle(text, xPos, yPos)
+    local Button = Instance.new("TextButton", Frame)
+    local Corner = Instance.new("UICorner", Button)
+
+    Button.Size = UDim2.new(0, 90, 0, 22)
+    Button.Position = UDim2.new(0, xPos, 0, yPos)
+    Button.BackgroundColor3 = Color3.fromRGB(30,30,40)
+    Button.BackgroundTransparency = 0.25
+    Button.TextColor3 = Color3.fromRGB(255,255,255)
+    Button.TextScaled = true
+    Button.Font = Enum.Font.Gotham
+    Button.Text = text .. ": OFF"
+
+    Corner.CornerRadius = UDim.new(0, 6)
+
+    Button.MouseButton1Click:Connect(function()
+        if Button.Text:find("OFF") then
+            Button.Text = text .. ": ON"
+        else
+            Button.Text = text .. ": OFF"
+        end
+    end)
+end
+
+local function createStatic(text, xPos, yPos)
+    local Label = Instance.new("TextLabel", Frame)
+    local Corner = Instance.new("UICorner", Label)
+
+    Label.Size = UDim2.new(0, 90, 0, 22)
+    Label.Position = UDim2.new(0, xPos, 0, yPos)
+    Label.BackgroundColor3 = Color3.fromRGB(30,30,40)
+    Label.BackgroundTransparency = 0.25
+    Label.TextColor3 = Color3.fromRGB(200,200,200)
+    Label.TextScaled = true
+    Label.Font = Enum.Font.Gotham
+    Label.Text = text
+
+    Corner.CornerRadius = UDim.new(0, 6)
+end
+
+--// LEFT
+createStatic("YOU", 10, 40)
+createToggle("Auto Hit", 10, 65)
+createToggle("Auto Steal", 10, 90)
+createToggle("Auto Jump", 10, 115)
+
+--// RIGHT
+createStatic("PLAYER", 120, 40)
+createToggle("No Hit", 120, 65)
+createToggle("No Steal", 120, 90)
+createToggle("No Jump", 120, 115)
+
+print("Azalea Hub with Wave Effect Loaded 🌸")
